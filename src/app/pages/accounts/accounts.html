@@ -1,0 +1,56 @@
+@let snapshot = budget();
+
+<header class="page-heading">
+  <div>
+    <h1>Comptes et cartes</h1>
+    @if (snapshot.asOf; as asOf) {
+      <p class="page-caption">
+        Soldes au <time [attr.datetime]="asOf">{{ date(asOf) }}</time>
+        <span aria-hidden="true">·</span> CAD
+      </p>
+    }
+  </div>
+</header>
+
+@if (snapshot.accounts.length) {
+  <div class="account-grid">
+    @for (account of snapshot.accounts; track account.id) {
+      @let type = types[account.type];
+      <article class="panel account-card">
+        <div class="account-heading">
+          <span class="tile-icon" [attr.data-tone]="type.tone" aria-hidden="true"
+            ><i class="ph" [class]="type.icon"></i
+          ></span>
+          <div>
+            <h2>{{ account.name }}</h2>
+            <p class="muted">
+              {{ account.institution }}
+              @if (account.mask) {
+                <span aria-hidden="true">· ••••</span> {{ account.mask }}
+              }
+            </p>
+          </div>
+        </div>
+        <dl class="account-amount">
+          <dt>{{ balanceLabel(account) }}</dt>
+          <dd class="amount">{{ money(displayBalance(account)) }}</dd>
+        </dl>
+        <div class="account-footer">
+          @if (type.label !== account.name) {
+            <span class="account-type">{{ type.label }}</span>
+          }
+          <a
+            class="action-link"
+            routerLink="/transactions"
+            [queryParams]="{ compte: account.id }"
+            [attr.aria-label]="'Transactions de ' + account.name"
+          >
+            Transactions <i class="ph ph-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </article>
+    }
+  </div>
+} @else {
+  <div class="panel"><p class="empty-state">Aucun compte pour le moment.</p></div>
+}

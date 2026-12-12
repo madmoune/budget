@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.account-card {
+  padding: 22px;
+  display: grid;
+  gap: 22px;
+}
+.account-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.account-heading h2 {
+  font-size: 1.16rem;
+  font-weight: 740;
+  letter-spacing: -0.028em;
+  overflow-wrap: anywhere;
+}
+.account-heading p {
+  margin-top: 2px;
+  font-size: 0.8rem;
+}
+.account-amount dt {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.account-amount dd {
+  margin-top: 2px;
+  font-size: clamp(1.6rem, 3.3vw, 2.16rem);
+  font-weight: 740;
+  letter-spacing: -0.045em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.account-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 13px;
+  border-top: 1px solid var(--divider);
+}
+.account-type {
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.account-footer .action-link {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 630px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  .account-card {
+    padding: 16px;
+    gap: 16px;
+  }
+}

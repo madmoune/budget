@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 19px 23px 0;
+}
+.search-wrap {
+  flex: 1 1 240px;
+  max-width: 395px;
+}
+.account-filter {
+  flex: 0 1 272px;
+}
+.account-filter select {
+  text-overflow: ellipsis;
+}
+.result-count {
+  padding: 11px 23px 13px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 560px) {
+  .filters {
+    padding: 14px 13px 0;
+  }
+  .search-wrap {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .account-filter {
+    flex: 1 1 176px;
+  }
+  .result-count {
+    padding-inline: 13px;
+  }
+}

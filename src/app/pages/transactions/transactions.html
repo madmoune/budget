@@ -1,0 +1,57 @@
+@let transactions = matchingTransactions();
+
+<header class="page-heading">
+  <div><h1>Transactions</h1></div>
+</header>
+
+<section class="panel transactions-panel" aria-label="Historique et filtres">
+  <div class="filters">
+    <label class="search-wrap">
+      <i class="ph ph-magnifying-glass field-icon" aria-hidden="true"></i>
+      <span class="visually-hidden">Rechercher des transactions</span>
+      <input
+        class="field"
+        type="search"
+        placeholder="Rechercher une transaction"
+        #searchInput
+        [value]="search()"
+        (input)="search.set(searchInput.value)"
+      />
+    </label>
+    <div class="select-wrap account-filter">
+      <i class="ph ph-wallet field-icon" aria-hidden="true"></i>
+      <select
+        class="field"
+        aria-label="Filtrer par compte"
+        [ngModel]="accountId()"
+        (ngModelChange)="selectAccount($event)"
+      >
+        <option value="">Tous les comptes</option>
+        @for (account of accounts(); track account.id) {
+          <option [value]="account.id">
+            {{ account.mask ? account.name + ' · ' + account.mask : account.name }}
+          </option>
+        }
+      </select>
+      <i class="ph ph-caret-down select-caret" aria-hidden="true"></i>
+    </div>
+    @if (isFiltered()) {
+      <button class="button reset-button" type="button" (click)="resetFilters()">
+        Réinitialiser
+      </button>
+    }
+  </div>
+
+  <p class="result-count" aria-live="polite">
+    {{ transactions.length }} {{ transactions.length === 1 ? 'transaction' : 'transactions' }}
+  </p>
+  <app-transaction-table
+    [accounts]="accounts()"
+    [transactions]="transactions"
+    [emptyMessage]="
+      isFiltered()
+        ? 'Aucune transaction ne correspond aux filtres.'
+        : 'Aucune transaction pour le moment.'
+    "
+  />
+</section>

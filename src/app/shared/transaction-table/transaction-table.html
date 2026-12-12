@@ -1,0 +1,55 @@
+@if (transactions().length) {
+  <table class="transaction-table" aria-label="Liste des transactions">
+    <thead>
+      <tr>
+        <th scope="col">Transaction</th>
+        <th scope="col" class="category-cell">Catégorie</th>
+        <th scope="col" class="account-cell">Compte</th>
+        <th scope="col" class="date-cell">Date</th>
+        <th scope="col" class="amount-cell">Montant</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (transaction of transactions(); track transaction.id) {
+        @let category = categories[transaction.category];
+        @let accountName = names().get(transaction.accountId) ?? 'Compte non disponible';
+        <tr>
+          <td>
+            <div class="transaction-name">
+              <span class="tile-icon" [attr.data-tone]="category.tone" aria-hidden="true">
+                <i class="ph" [class]="category.icon"></i>
+              </span>
+              <div>
+                <span class="transaction-description">{{ transaction.description }}</span>
+                @if (transaction.pending) {
+                  <span class="pending-label">En attente</span>
+                }
+                <span class="compact-details">{{ accountName }} · {{ category.label }}</span>
+                <time class="compact-date" [attr.datetime]="transaction.date">{{
+                  formatDate(transaction.date)
+                }}</time>
+              </div>
+            </div>
+          </td>
+          <td class="category-cell">
+            <span class="category-tag">{{ category.label }}</span>
+          </td>
+          <td class="account-cell">{{ accountName }}</td>
+          <td class="date-cell">
+            <time [attr.datetime]="transaction.date">{{ formatDate(transaction.date) }}</time>
+          </td>
+          <td class="amount-cell">
+            <span
+              class="amount"
+              [class.positive]="transaction.amountMinor > 0 && transaction.category !== 'transfer'"
+            >
+              {{ formatMovement(transaction.amountMinor) }}
+            </span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <p class="empty-state">{{ emptyMessage() }}</p>
+}

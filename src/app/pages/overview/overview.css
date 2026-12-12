@@ -1,0 +1,290 @@
+:host {
+  display: block;
+}
+
+.period-control {
+  min-width: 176px;
+}
+.period-control select {
+  font-weight: 660;
+}
+
+.metrics,
+.overview-grid {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.metric {
+  position: relative;
+  padding: 16px 20px 18px;
+  overflow: hidden;
+}
+.metric-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.metric h2 {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 670;
+}
+.metric-heading .tile-icon {
+  height: 35px;
+  width: 35px;
+  font-size: 1.08rem;
+}
+.metric-value {
+  margin-top: 5px;
+  font-size: clamp(1.65rem, 2.7vw, 2.4rem);
+  line-height: 1.14;
+  font-weight: 735;
+  letter-spacing: -0.055em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.metric-detail {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.metric-primary {
+  isolation: isolate;
+  border-color: transparent;
+  background: var(--forest);
+  color: #fff;
+}
+.metric-primary::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: -82px;
+  right: -38px;
+  width: 165px;
+  height: 165px;
+  border: 1px solid rgb(205 242 221 / 16%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 16px rgb(205 242 221 / 5%),
+    0 0 0 34px rgb(205 242 221 / 4%);
+}
+.metric-primary h2,
+.metric-primary .metric-detail {
+  color: #cee5d8;
+}
+.metric-primary .tile-icon {
+  color: #e2f4e9;
+  background: rgb(213 241 224 / 14%);
+}
+
+.overview-grid {
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+}
+.flow-heading {
+  align-items: start;
+}
+.chart-legend {
+  display: flex;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.73rem;
+  padding-top: 4px;
+}
+.chart-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.incoming {
+  background: #298463;
+}
+.outgoing {
+  background: #a8d1bd;
+}
+
+.chart {
+  display: grid;
+  grid-template: 152px auto / auto minmax(0, 1fr);
+  gap: 9px 10px;
+  margin: 11px 23px 20px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.chart-scale {
+  position: relative;
+  text-align: right;
+}
+.chart-scale span {
+  display: block;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.chart-scale span:not(:first-child) {
+  position: absolute;
+}
+.chart-bars,
+.chart-dates {
+  display: grid;
+  grid-template-columns: repeat(var(--bucket-count), minmax(0, 1fr));
+}
+.chart-bars {
+  position: relative;
+}
+.chart-gridlines {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.chart-gridlines span {
+  display: block;
+  border-top: 1px solid var(--divider);
+}
+.bar-group {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 5px;
+  position: relative;
+}
+.bar {
+  display: block;
+  width: min(25%, 21px);
+  border-radius: 4px 4px 0 0;
+}
+.bar-group:hover .bar {
+  filter: brightness(0.93);
+}
+.chart-dates {
+  grid-column: 2;
+  text-align: center;
+  white-space: nowrap;
+}
+.flow-empty {
+  display: grid;
+  place-items: center;
+  min-height: 182px;
+}
+
+.account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 19px 8px;
+}
+.account-list li + li {
+  border-top: 1px solid var(--divider);
+}
+.account-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 57px;
+  border-radius: 7px;
+  padding: 6px 3px;
+}
+.account-row:hover {
+  background: var(--canvas);
+}
+.account-row .tile-icon {
+  width: 34px;
+  height: 34px;
+  font-size: 1.07rem;
+}
+.account-details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.account-name,
+.account-institution {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-name {
+  font-size: 0.84rem;
+  font-weight: 720;
+}
+.account-institution {
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+.account-balance {
+  font-size: 0.82rem;
+  font-weight: 710;
+}
+.recent-panel .panel-heading {
+  padding-bottom: 18px;
+}
+
+@media (min-width: 901px) and (max-width: 1120px), (max-width: 720px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow-panel {
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 560px) {
+  .metrics,
+  .overview-grid {
+    gap: 11px;
+    margin-bottom: 13px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric {
+    padding: 12px 13px;
+  }
+  .metric-primary {
+    grid-column: 1 / -1;
+  }
+  .metric-value {
+    font-size: clamp(1.4rem, 5.8vw, 2.05rem);
+  }
+  .metric-primary .metric-value {
+    font-size: 2.15rem;
+  }
+  .metric-detail {
+    font-size: 0.76rem;
+  }
+  .period-control {
+    min-width: 162px;
+  }
+  .chart {
+    margin-inline: 15px;
+    grid-template-rows: 126px auto;
+    gap: 9px 7px;
+    font-size: 0.65rem;
+  }
+  .bar-group {
+    gap: 3px;
+  }
+  .flow-panel {
+    min-height: auto;
+  }
+  .account-list {
+    padding-inline: 12px;
+  }
+  .recent-panel .panel-heading {
+    padding-bottom: 13px;
+  }
+}

@@ -1,0 +1,171 @@
+@let snapshot = budget();
+@let cashFlow = flow();
+
+<header class="page-heading">
+  <div>
+    <h1>Vue d’ensemble</h1>
+    @if (snapshot.asOf; as date) {
+      <p class="page-caption">
+        Au <time [attr.datetime]="date">{{ fullDate(date) }}</time>
+        <span aria-hidden="true">·</span> CAD
+      </p>
+    }
+  </div>
+  <div class="select-wrap period-control">
+    <i class="ph ph-calendar-blank field-icon" aria-hidden="true"></i>
+    <select
+      class="field"
+      aria-label="Période des entrées et sorties"
+      #periodInput
+      [value]="period()"
+      (change)="setPeriod(periodInput.value)"
+    >
+      <option value="30">30 derniers jours</option>
+      <option value="90">90 derniers jours</option>
+    </select>
+    <i class="ph ph-caret-down select-caret" aria-hidden="true"></i>
+  </div>
+</header>
+
+<div class="metrics">
+  <section class="metric panel metric-primary">
+    <div class="metric-heading">
+      <h2>Solde net</h2>
+      <span class="tile-icon" aria-hidden="true"><i class="ph ph-wallet"></i></span>
+    </div>
+    <p class="metric-value amount">{{ money(balance()) }}</p>
+    <p class="metric-detail">Somme des soldes</p>
+  </section>
+
+  <section class="metric panel">
+    <div class="metric-heading">
+      <h2>Entrées</h2>
+      <span class="tile-icon" data-tone="green" aria-hidden="true"
+        ><i class="ph ph-arrow-down-left"></i
+      ></span>
+    </div>
+    <p class="metric-value amount">{{ money(cashFlow.incoming) }}</p>
+    <p class="metric-detail">Sur {{ period() }} jours</p>
+  </section>
+
+  <section class="metric panel">
+    <div class="metric-heading">
+      <h2>Sorties</h2>
+      <span class="tile-icon" data-tone="sand" aria-hidden="true"
+        ><i class="ph ph-arrow-up-right"></i
+      ></span>
+    </div>
+    <p class="metric-value amount">{{ money(cashFlow.outgoing) }}</p>
+    <p class="metric-detail">Sur {{ period() }} jours</p>
+  </section>
+</div>
+
+<div class="overview-grid">
+  <section class="panel flow-panel" aria-labelledby="cash-flow-title">
+    <header class="panel-heading flow-heading">
+      <div>
+        <h2 id="cash-flow-title">Flux de trésorerie</h2>
+        <p>Hors virements et opérations en attente</p>
+      </div>
+      @if (cashFlow.peak) {
+        <div class="chart-legend" aria-hidden="true">
+          <span><span class="legend-dot incoming"></span> Entrées</span>
+          <span><span class="legend-dot outgoing"></span> Sorties</span>
+        </div>
+      }
+    </header>
+
+    @if (cashFlow.peak) {
+      <figure
+        class="chart"
+        role="img"
+        [attr.aria-label]="flowDescription()"
+        [style.--bucket-count]="cashFlow.buckets.length"
+      >
+        <div class="chart-scale" aria-hidden="true">
+          @for (tick of cashFlow.ticks; track tick; let index = $index) {
+            <span [style.top.%]="(index * 100) / (cashFlow.ticks.length - 1)">{{
+              axisMoney(tick)
+            }}</span>
+          }
+        </div>
+        <div class="chart-bars" aria-hidden="true">
+          <div class="chart-gridlines">
+            @for (tick of cashFlow.ticks; track tick) {
+              <span></span>
+            }
+          </div>
+          @for (bucket of cashFlow.buckets; track bucket.start) {
+            <div class="bar-group" [title]="describeBucket(bucket)">
+              <span
+                class="bar incoming"
+                [style.height.%]="(bucket.incoming * 100) / cashFlow.scale"
+              ></span>
+              <span
+                class="bar outgoing"
+                [style.height.%]="(bucket.outgoing * 100) / cashFlow.scale"
+              ></span>
+            </div>
+          }
+        </div>
+        <div class="chart-dates" aria-hidden="true">
+          @for (bucket of cashFlow.buckets; track bucket.start) {
+            <span>{{ shortDate(bucket.start) }}</span>
+          }
+        </div>
+      </figure>
+    } @else {
+      <p class="empty-state flow-empty">Aucun mouvement comptabilisé pour cette période.</p>
+    }
+  </section>
+
+  <section class="panel accounts-panel" aria-labelledby="accounts-title">
+    <header class="panel-heading">
+      <h2 id="accounts-title">Comptes et cartes</h2>
+      <a class="action-link" routerLink="/comptes"
+        >Voir tout <i class="ph ph-arrow-right" aria-hidden="true"></i
+      ></a>
+    </header>
+
+    @if (snapshot.accounts.length) {
+      <ul class="account-list">
+        @for (account of snapshot.accounts.slice(0, 4); track account.id) {
+          @let type = accountTypes[account.type];
+          <li>
+            <a
+              class="account-row"
+              routerLink="/transactions"
+              [queryParams]="{ compte: account.id }"
+            >
+              <span class="tile-icon" [attr.data-tone]="type.tone" aria-hidden="true"
+                ><i class="ph" [class]="type.icon"></i
+              ></span>
+              <span class="account-details">
+                <span class="account-name">{{ account.name }}</span>
+                <span class="account-institution">
+                  {{ account.institution }}
+                  @if (account.mask) {
+                    <span aria-hidden="true">· ••••</span> {{ account.mask }}
+                  }
+                </span>
+              </span>
+              <span class="account-balance amount">{{ money(account.balanceMinor) }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty-state">Aucun compte pour le moment.</p>
+    }
+  </section>
+</div>
+
+<section class="panel recent-panel" aria-labelledby="recent-title">
+  <header class="panel-heading">
+    <h2 id="recent-title">Transactions récentes</h2>
+    <a class="action-link" routerLink="/transactions"
+      >Toutes les transactions <i class="ph ph-arrow-right" aria-hidden="true"></i
+    ></a>
+  </header>
+  <app-transaction-table [accounts]="snapshot.accounts" [transactions]="recentTransactions()" />
+</section>

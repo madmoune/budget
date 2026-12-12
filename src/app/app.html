@@ -1,0 +1,94 @@
+@let state = store.state();
+
+@switch (state.kind) {
+  @case ('ready') {
+    <div class="layout">
+      <a class="skip-link" href="#contenu" (click)="skipNavigation($event, content)">
+        Aller au contenu
+      </a>
+      <aside class="sidebar">
+        <a class="brand" routerLink="/" aria-label="Budget, accueil">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span>Budget</span>
+        </a>
+
+        <nav class="navigation" aria-label="Navigation principale">
+          <a
+            class="nav-item"
+            routerLink="/"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+          >
+            <i class="ph ph-squares-four" aria-hidden="true"></i>
+            <span>Vue d’ensemble</span>
+          </a>
+          <a
+            class="nav-item"
+            routerLink="/comptes"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+          >
+            <i class="ph ph-wallet" aria-hidden="true"></i>
+            <span>Comptes<span class="nav-extra"> et cartes</span></span>
+          </a>
+          <a
+            class="nav-item"
+            routerLink="/transactions"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+          >
+            <i class="ph ph-list-bullets" aria-hidden="true"></i>
+            <span>Transactions</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          @if (state.mode === 'demo') {
+            <div class="mode-badge"><span aria-hidden="true"></span> Mode démo</div>
+          } @else {
+            <button class="nav-item" type="button" [disabled]="signingOut()" (click)="signOut()">
+              <i class="ph ph-sign-out" aria-hidden="true"></i>
+              <span>Déconnexion</span>
+            </button>
+            @if (signOutFailed()) {
+              <p class="form-error" role="alert">La déconnexion a échoué. Réessayez.</p>
+            }
+          }
+        </div>
+      </aside>
+
+      <main class="main-content" id="contenu" #content tabindex="-1">
+        <router-outlet />
+      </main>
+    </div>
+  }
+  @case ('signed-out') {
+    <app-sign-in />
+  }
+  @case ('loading') {
+    <main class="session-page">
+      <p class="loading-text" role="status">Chargement du budget…</p>
+    </main>
+  }
+  @case ('error') {
+    <main class="session-page">
+      <section class="session-card panel">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <h1>Budget indisponible</h1>
+        <p class="muted" role="alert">{{ state.message }}</p>
+        <div class="session-actions">
+          <button class="button button-primary" type="button" (click)="reload()">Réessayer</button>
+          @if (state.canSignOut) {
+            <button class="button" type="button" [disabled]="signingOut()" (click)="signOut()">
+              Déconnexion
+            </button>
+          }
+        </div>
+        @if (signOutFailed()) {
+          <p class="form-error" role="alert">La déconnexion a échoué. Réessayez.</p>
+        }
+      </section>
+    </main>
+  }
+}

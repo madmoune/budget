@@ -1,0 +1,133 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.84rem;
+}
+.transaction-table th,
+.transaction-table td {
+  padding: 9px 10px;
+}
+.transaction-table th:first-child,
+.transaction-table td:first-child {
+  padding-left: 23px;
+}
+.transaction-table th:last-child,
+.transaction-table td:last-child {
+  padding-right: 23px;
+}
+.transaction-table th {
+  background: #f6f8f6;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 690;
+}
+.transaction-table td {
+  border-top: 1px solid var(--divider);
+}
+.transaction-table th {
+  border-block: 1px solid var(--divider);
+}
+.transaction-table tbody tr:first-child td {
+  border-top: 0;
+}
+.transaction-table .amount-cell {
+  text-align: right;
+  font-weight: 700;
+}
+.transaction-table .amount-cell,
+.date-cell {
+  white-space: nowrap;
+}
+.transaction-table .account-cell,
+.transaction-table .date-cell {
+  color: var(--muted);
+}
+.transaction-table .positive {
+  color: var(--green);
+}
+.transaction-name {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.transaction-name .tile-icon {
+  height: 33px;
+  width: 33px;
+  border-radius: 9px;
+  font-size: 1.05rem;
+}
+.transaction-description {
+  font-weight: 710;
+  overflow-wrap: anywhere;
+}
+.category-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 20px;
+  background: #eff2ef;
+  color: #43544b;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.pending-label {
+  display: block;
+  margin-top: 2px;
+  color: #82531b;
+  font-size: 0.7rem;
+}
+.compact-details,
+.compact-date {
+  display: none;
+}
+
+@container (max-width: 650px) {
+  .category-cell,
+  .account-cell {
+    display: none;
+  }
+  .compact-details {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+}
+
+@container (max-width: 470px) {
+  .date-cell {
+    display: none;
+  }
+  .compact-date {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+  .transaction-table th:first-child,
+  .transaction-table td:first-child {
+    padding-left: 13px;
+  }
+  .transaction-table th:last-child,
+  .transaction-table td:last-child {
+    padding-right: 13px;
+  }
+  .transaction-table td {
+    padding-block: 10px;
+  }
+  .transaction-name {
+    gap: 7px;
+  }
+  .transaction-name .tile-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 0.94rem;
+  }
+}

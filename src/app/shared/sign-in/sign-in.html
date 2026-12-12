@@ -1,0 +1,41 @@
+<main class="session-page">
+  <section class="session-card panel">
+    <span class="brand-mark" aria-hidden="true"><span></span></span>
+    <h1>Connexion à Budget</h1>
+
+    <form class="session-form" #form="ngForm" (ngSubmit)="signIn()">
+      <label for="email">Adresse courriel</label>
+      <input
+        class="field"
+        id="email"
+        type="email"
+        name="email"
+        autocomplete="username"
+        [(ngModel)]="email"
+        required
+        email
+      />
+
+      <label for="password">Mot de passe</label>
+      <input
+        class="field"
+        id="password"
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        [(ngModel)]="password"
+        required
+      />
+
+      @if (failed()) {
+        <p class="form-error" role="alert">
+          Connexion impossible. Vérifiez vos identifiants et réessayez.
+        </p>
+      }
+
+      <button class="button button-primary" type="submit" [disabled]="form.invalid || busy()">
+        {{ busy() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+  </section>
+</main>
