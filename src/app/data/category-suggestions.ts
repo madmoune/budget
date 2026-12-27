@@ -20,7 +20,8 @@ export function suggestFromHistory(
   const history = new Map<string, { total: number; counts: Map<string, number> }>();
   for (const transaction of budget.transactions) {
     const { approved, category } = transaction;
-    if (!approved || !catalog[category] || catalog[category].archived) continue;
+    if (transaction.splits || !approved || !catalog[category] || catalog[category].archived)
+      continue;
     const key = historyKey(transaction);
     if (!key) continue;
     const group = history.get(key) ?? { total: 0, counts: new Map<string, number>() };

@@ -192,6 +192,7 @@ test(
       local: true,
       comments: true,
       budgetShare: true,
+      splits: true,
     });
     const share = await fetch(origin + '/api/budget-share', {
       method: 'POST',

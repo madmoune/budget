@@ -18,8 +18,8 @@ export class TransactionTable {
   readonly emptyMessage = input('Aucune transaction pour le moment.');
 
   protected readonly store = inject(BudgetStore);
-  protected readonly draft = signal<Record<string, string>>({});
-  protected choose(id: string, category: string) {
+  protected readonly draft = signal<Record<string, string | undefined>>({});
+  protected choose(id: string, category: string | undefined) {
     this.draft.update((values) => ({ ...values, [id]: category }));
   }
   protected review(id: string, category: string) {

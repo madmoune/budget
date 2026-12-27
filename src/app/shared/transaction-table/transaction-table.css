@@ -228,3 +228,21 @@
 button.share:hover {
   text-decoration: underline;
 }
+
+.share.allocate {
+  margin-left: 0;
+  text-align: left;
+}
+.part {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  margin-block: 4px;
+}
+.part span {
+  overflow-wrap: anywhere;
+}
+.part strong {
+  white-space: nowrap;
+}

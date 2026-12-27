@@ -29,7 +29,13 @@ export function changeCategory(catalog, items, { op, id, label }) {
     next[id] = { ...next[id], archived: op === 'archive' };
   } else if (op === 'delete') {
     if (Object.hasOwn(defaults, id)) fail('CATEGORY_RESERVED');
-    if (items.some((i) => Object.values(i.transactions).some((t) => t.approvedCategory === id)))
+    if (
+      items.some((i) =>
+        Object.values(i.transactions).some(
+          (t) => t.approvedCategory === id || t.splits?.some((s) => s.category === id),
+        ),
+      )
+    )
       fail('CATEGORY_USED');
     delete next[id];
   } else fail('CATEGORY_UNKNOWN');
@@ -52,7 +58,8 @@ export function setComment(items, { id, comment }) {
 }
 
 export function setBudgetShare(items, { id, budgetMinor }) {
-  return patchTransaction(items, id, ({ amountMinor }) => {
+  return patchTransaction(items, id, ({ amountMinor, splits }) => {
+    if (splits) fail('SPLIT_INVALID');
     if (
       !Number.isSafeInteger(amountMinor) ||
       amountMinor >= 0 ||
@@ -73,5 +80,47 @@ export function review(items, catalog, { id, category }) {
       catalog[category].archived)
   )
     fail('CATEGORY_UNKNOWN');
-  return patchTransaction(items, id, () => ({ approvedCategory: category }));
+  return patchTransaction(items, id, (t) => {
+    if (t.splits) fail('SPLIT_INVALID');
+    return { approvedCategory: category };
+  });
+}
+
+export function setSplits(items, catalog, { id, budgetMinor, splits }) {
+  return patchTransaction(items, id, (t) => {
+    if (
+      !Number.isSafeInteger(t.amountMinor) ||
+      !Number.isSafeInteger(budgetMinor) ||
+      budgetMinor < 0 ||
+      budgetMinor > -t.amountMinor ||
+      t.amountMinor >= 0 ||
+      !Array.isArray(splits) ||
+      !splits.length
+    )
+      fail('SPLIT_INVALID');
+    const seen = new Set();
+    let remaining = budgetMinor;
+    const parts = splits.map((part) => {
+      const { category, amountMinor } = part ?? {};
+      if (
+        typeof category !== 'string' ||
+        category === 'transfer' ||
+        !Object.hasOwn(catalog, category) ||
+        seen.has(category) ||
+        (catalog[category].archived && !t.splits?.some((s) => s.category === category))
+      )
+        fail('CATEGORY_UNKNOWN');
+      if (!Number.isSafeInteger(amountMinor) || amountMinor < (splits.length === 1 ? 0 : 1))
+        fail('SPLIT_INVALID');
+      remaining -= amountMinor;
+      seen.add(category);
+      return { category, amountMinor };
+    });
+    if (remaining !== 0) fail('SPLIT_INVALID');
+    return {
+      approvedCategory: parts[0].category,
+      splits: parts.length > 1 ? parts : null,
+      budgetMinor: budgetMinor === -t.amountMinor ? null : budgetMinor,
+    };
+  });
 }

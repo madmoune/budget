@@ -4,7 +4,14 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { load, save } from './vault.mjs';
 import { changeAlert, listAlerts } from './alerts.mjs';
-import { defaults, changeCategory, review, setComment, setBudgetShare } from './categories.mjs';
+import {
+  defaults,
+  changeCategory,
+  review,
+  setComment,
+  setBudgetShare,
+  setSplits,
+} from './categories.mjs';
 import { renameAccount, setHidden, snapshot, syncItem } from './plaid.mjs';
 
 const config = load('config.bin');
@@ -62,6 +69,9 @@ async function action(path, body) {
       break;
     case '/api/category':
       commit(db.items, changeCategory(db.catalog, db.items, body));
+      break;
+    case '/api/splits':
+      commit(setSplits(db.items, db.catalog, body));
       break;
     case '/api/budget-share':
       commit(setBudgetShare(db.items, body));
@@ -157,7 +167,7 @@ const server = createServer(async (req, res) => {
     if (path === '/budget-config.json')
       return res
         .writeHead(200, { 'Content-Type': 'application/json' })
-        .end('{"local":true,"comments":true,"budgetShare":true}');
+        .end('{"local":true,"comments":true,"budgetShare":true,"splits":true}');
     const asset = path === '/' ? '/index.html' : path;
     const type = types[extname(asset)];
     if (type && /^\/(media\/)?[\w.-]+$/.test(asset)) {
@@ -191,7 +201,7 @@ const server = createServer(async (req, res) => {
     req.setEncoding('utf8');
     for await (const chunk of req) {
       raw += chunk;
-      if (raw.length > 4096) throw Error();
+      if (raw.length > (path === '/api/splits' ? 65536 : 4096)) throw Error();
     }
     const result = await action(path, JSON.parse(raw));
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(result));

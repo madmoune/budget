@@ -29,7 +29,17 @@ export interface BudgetAccount {
   limitMinor: number | null;
 }
 
+export interface CategorySplit {
+  category: string;
+  amountMinor: number;
+}
+
+export function hasCategory(t: BudgetTransaction, key: string) {
+  return t.splits?.some((s) => s.category === key) ?? t.category === key;
+}
+
 export interface BudgetTransaction {
+  splits?: CategorySplit[];
   id: string;
   accountId: string;
   description: string;
@@ -124,8 +134,27 @@ function readTransaction(id: string, value: unknown, catalog: CategoryCatalog): 
     throw new Error('Format de transaction invalide.');
   }
 
+  const splits = value['splits'];
+  if (
+    splits != null &&
+    (!Array.isArray(splits) ||
+      splits.length < 2 ||
+      splits.some(
+        (s) =>
+          !isRecord(s) ||
+          typeof s['category'] !== 'string' ||
+          !Object.hasOwn(catalog, s['category']) ||
+          s['category'] === 'transfer' ||
+          !isAmount(s['amountMinor']) ||
+          s['amountMinor'] <= 0,
+      ) ||
+      splits.reduce((sum, s) => sum + s.amountMinor, 0) !== (budgetMinor ?? -amountMinor))
+  ) {
+    throw Error('Répartition invalide.');
+  }
   return {
     id,
+    splits: splits ?? undefined,
     accountId,
     description,
     comment: typeof value['comment'] === 'string' ? value['comment'] : '',

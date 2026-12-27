@@ -29,7 +29,7 @@ try {
     $launchArgs = 'local/server.mjs --desktop'
     if ($instance -and $instance -match '^[a-f0-9-]{36}$') {
         $features = $client.GetStringAsync("$origin/budget-config.json").GetAwaiter().GetResult() | ConvertFrom-Json
-        if ($features.local -and !$features.budgetShare) {
+        if ($features.local -and !$features.splits) {
             # Upgrade older servers without discarding edits in open tabs.
             $bytes = [IO.File]::ReadAllBytes("$folder\session-$port.bin")
             $json = [Security.Cryptography.ProtectedData]::Unprotect($bytes,$null,'CurrentUser')

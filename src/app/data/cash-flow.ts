@@ -39,7 +39,7 @@ export function calculateCashFlow(all: readonly BudgetTransaction[], month: stri
   );
   let incoming = 0,
     outgoing = 0;
-  for (const { amountMinor, budgetMinor, category, date } of counted) {
+  for (const { amountMinor, budgetMinor, category, splits, date } of counted) {
     const bucket = buckets[Math.floor((Number(date.slice(-2)) - 1) / 7)];
     if (amountMinor > 0) {
       incoming += amountMinor;
@@ -48,7 +48,9 @@ export function calculateCashFlow(all: readonly BudgetTransaction[], month: stri
       const expense = budgetMinor ?? -amountMinor;
       outgoing += expense;
       bucket.outgoing += expense;
-      expenses.set(category, (expenses.get(category) ?? 0) + expense);
+      for (const part of splits ?? [{ category, amountMinor: expense }]) {
+        expenses.set(part.category, (expenses.get(part.category) ?? 0) + part.amountMinor);
+      }
     }
   }
   const breakdown = Array.from(expenses, ([category, amount]) => ({

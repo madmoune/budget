@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { hasCategory } from '../../data/budget';
 import { BudgetStore } from '../../data/budget-store';
 import { TransactionTable } from '../../shared/transaction-table/transaction-table';
 
@@ -58,14 +59,14 @@ export class Transactions {
       if (this.reviewFilter() && transaction.approved !== (this.reviewFilter() === 'approved'))
         return false;
       if (accountId && transaction.accountId !== accountId) return false;
-      if (categoryId && transaction.category !== categoryId) return false;
+      if (categoryId && !hasCategory(transaction, categoryId)) return false;
       if (!query) return true;
 
       const account = this.accountById().get(transaction.accountId);
       const details = [
         transaction.description,
         transaction.comment,
-        this.store.catalog()[transaction.category].label,
+        ...(transaction.splits ?? [transaction]).map((s) => this.store.catalog()[s.category].label),
         account?.name,
         account?.originalName,
         account?.institution,

@@ -1,5 +1,5 @@
 @if (transactions().length) {
-  <app-budget-share #editor />
+  <app-budget-share #editor (saved)="choose($event, undefined)" />
   <table
     class="transaction-table"
     [class.reviewable]="store.local()"
@@ -47,45 +47,69 @@
           <td class="category-cell">
             @if (store.local()) {
               @let selected = draft()[transaction.id] ?? transaction.category;
-              <div class="review">
-                <select
-                  #choice
-                  [attr.aria-label]="'Catégorie de ' + transaction.description"
-                  [disabled]="store.busy()"
-                  (change)="choose(transaction.id, choice.value)"
-                >
-                  @for (option of store.categoryList(); track option.id) {
-                    @if (!option.archived || option.id === transaction.category) {
-                      <option [value]="option.id" [selected]="option.id === selected">
-                        {{ option.label }}{{ option.archived ? ' (archivée)' : '' }}
-                      </option>
+              @if (transaction.splits) {
+                @for (part of transaction.splits; track part.category) {
+                  <div class="part">
+                    <span>{{ store.catalog()[part.category].label }}</span>
+                    <strong>{{ money(part.amountMinor) }}</strong>
+                  </div>
+                }
+              } @else {
+                <div class="review">
+                  <select
+                    #choice
+                    [attr.aria-label]="'Catégorie de ' + transaction.description"
+                    [disabled]="store.busy()"
+                    (change)="choose(transaction.id, choice.value)"
+                  >
+                    @for (option of store.categoryList(); track option.id) {
+                      @if (!option.archived || option.id === transaction.category) {
+                        <option [value]="option.id" [selected]="option.id === selected">
+                          {{ option.label }}{{ option.archived ? ' (archivée)' : '' }}
+                        </option>
+                      }
                     }
+                  </select>
+                  @if (selected !== transaction.category || !transaction.approved) {
+                    <button
+                      type="button"
+                      class="approve"
+                      [disabled]="store.busy()"
+                      (click)="review(transaction.id, selected)"
+                    >
+                      <i class="ph ph-check" aria-hidden="true"></i>
+                      {{ transaction.approved ? 'Enregistrer' : 'Approuver' }}
+                    </button>
                   }
-                </select>
-                @if (selected !== transaction.category || !transaction.approved) {
+                </div>
+                @if (!transaction.approved) {
+                  <small class="suggestion">
+                    {{ transaction.fromHistory ? 'Selon tes choix' : 'Suggestion' }} ·
+                    {{ store.catalog()[transaction.suggestion].label }}
+                  </small>
+                } @else if (selected !== transaction.category) {
                   <button
                     type="button"
-                    class="approve"
-                    [disabled]="store.busy()"
-                    (click)="review(transaction.id, selected)"
+                    class="cancel"
+                    (click)="choose(transaction.id, transaction.category)"
                   >
-                    <i class="ph ph-check" aria-hidden="true"></i>
-                    {{ transaction.approved ? 'Enregistrer' : 'Approuver' }}
+                    Annuler
                   </button>
                 }
-              </div>
-              @if (!transaction.approved) {
-                <small class="suggestion">
-                  {{ transaction.fromHistory ? 'Selon tes choix' : 'Suggestion' }} ·
-                  {{ store.catalog()[transaction.suggestion].label }}
-                </small>
-              } @else if (selected !== transaction.category) {
+              }
+              @if (
+                transaction.amountMinor < 0 &&
+                selected !== 'transfer' &&
+                transaction.category !== 'transfer'
+              ) {
                 <button
                   type="button"
-                  class="cancel"
-                  (click)="choose(transaction.id, transaction.category)"
+                  class="share allocate"
+                  [disabled]="store.busy()"
+                  (click)="editor.open(transaction, selected)"
                 >
-                  Annuler
+                  <i class="ph ph-tree-structure" aria-hidden="true"></i>
+                  {{ transaction.splits ? 'Modifier la répartition' : 'Répartir par catégorie' }}
                 </button>
               }
             } @else {

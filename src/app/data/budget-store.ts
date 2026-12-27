@@ -104,7 +104,11 @@ export class BudgetStore {
     });
     if (!response.ok) {
       const code = await response.text();
-      if (action === 'budget-share') {
+      if (code === 'SPLIT_INVALID')
+        throw Error('Répartition invalide. Vérifie les montants ou actualise la page.');
+      if (action === 'splits' && code === 'LOCAL_ERROR')
+        throw Error('Relance « Ouvrir Budget » pour activer la répartition.');
+      if (action === 'budget-share' || action === 'splits') {
         if (code === 'TRANSACTION_UNKNOWN' || code === 'BUDGET_INVALID')
           throw Error('Vérifie le montant de la dépense après avoir actualisé la page.');
         if (code === 'LOCAL_ERROR')

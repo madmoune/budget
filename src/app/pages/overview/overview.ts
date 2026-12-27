@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { accountTypes } from '../../data/budget';
+import { accountTypes, hasCategory } from '../../data/budget';
 import { formatBalance, formatFullDate, formatMoney } from '../../data/budget-format';
 import { BudgetStore } from '../../data/budget-store';
 import { calculateCashFlow, monthlyOptions, offsetMonth } from '../../data/cash-flow';
@@ -53,7 +53,9 @@ export class Overview {
     const key = this.filter();
     if (key === 'all') return transactions;
     return counted.filter((t) =>
-      key === 'in' ? t.amountMinor > 0 : t.amountMinor < 0 && (key === 'out' || key === t.category),
+      key === 'in'
+        ? t.amountMinor > 0
+        : t.amountMinor < 0 && (key === 'out' || hasCategory(t, key)),
     );
   });
   protected readonly label = (month: string) =>

@@ -62,12 +62,18 @@ export async function syncItem(item, call) {
             transactions[t.pending_transaction_id] ??
             item.transactions[t.pending_transaction_id];
           const amountMinor = -Math.round(t.amount * 100);
+          const budgetMinor =
+            previous?.budgetMinor != null && previous.budgetMinor < -amountMinor
+              ? previous.budgetMinor
+              : null;
+          // Un changement de montant à répartir nécessite une nouvelle approbation.
+          const needsReview =
+            previous?.splits &&
+            (previous.budgetMinor ?? -previous.amountMinor) !== (budgetMinor ?? -amountMinor);
           transactions[t.transaction_id] = {
-            budgetMinor:
-              previous?.budgetMinor != null && previous.budgetMinor < -amountMinor
-                ? previous.budgetMinor
-                : null,
-            approvedCategory: previous?.approvedCategory ?? null,
+            budgetMinor,
+            splits: needsReview ? null : (previous?.splits ?? null),
+            approvedCategory: needsReview ? null : (previous?.approvedCategory ?? null),
             comment: previous?.comment ?? '',
             accountId: t.account_id,
             description: t.merchant_name || t.name,
