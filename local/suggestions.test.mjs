@@ -12,6 +12,26 @@ const target = {
   accountId: 'a',
 };
 const approved = { ...target, description: 'CAFE  DU-COIN', approved: true, category: 'dining' };
+test('Revenus par défaut pour les entrées positives, sans approbation automatique', () => {
+  for (const category of ['other', 'transfer', 'shopping']) {
+    const credit = { ...target, amountMinor: 600, category, suggestion: category };
+    const result = suggestion([], credit);
+    assert.equal(result.category, 'income');
+    assert.equal(result.suggestion, 'income');
+    assert.equal(result.approved, false);
+    assert.ok(!result.fromHistory);
+  }
+  assert.equal(suggestion([], { ...target, amountMinor: 0 }).category, 'other');
+  assert.equal(suggestion([]), target);
+});
+test('Les choix personnels et l’archivage priment sur Revenus', () => {
+  const credit = { ...target, amountMinor: 600 };
+  const saved = { ...credit, approved: true, category: 'transfer' };
+  assert.equal(suggestion([], saved), saved);
+  assert.equal(suggestion([saved], credit).category, 'transfer');
+  assert.equal(suggestion([saved, { ...saved, category: 'other' }], credit).category, 'income');
+  assert.equal(suggestion([], credit, { ...defaults, income: { archived: true } }), credit);
+});
 function suggestion(history, transaction = target, catalog = defaults) {
   return suggestFromHistory({ transactions: [...history, transaction] }, catalog).transactions.at(
     -1,

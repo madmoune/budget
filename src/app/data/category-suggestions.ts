@@ -34,11 +34,15 @@ export function suggestFromHistory(
     if (transaction.approved) return transaction;
     const key = historyKey(transaction);
     const group = key && history.get(key);
-    if (!group) return transaction;
-    for (const [category, count] of group.counts) {
-      if (count > group.total / 2) {
-        return { ...transaction, category, suggestion: category, fromHistory: true };
+    if (group) {
+      for (const [category, count] of group.counts) {
+        if (count > group.total / 2) {
+          return { ...transaction, category, suggestion: category, fromHistory: true };
+        }
       }
+    }
+    if (transaction.amountMinor > 0 && catalog['income'] && !catalog['income'].archived) {
+      return { ...transaction, category: 'income', suggestion: 'income' };
     }
     return transaction;
   });
