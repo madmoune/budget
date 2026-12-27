@@ -4,37 +4,52 @@
 <header class="page-heading">
   <div>
     <h1>Vue d’ensemble</h1>
-    @if (snapshot.asOf; as date) {
+    <p class="page-caption">Bilan de {{ label(month()) }} · CAD</p>
+    @if (reviewCount()) {
       <p class="page-caption">
-        Au <time [attr.datetime]="date">{{ fullDate(date) }}</time>
-        <span aria-hidden="true">·</span> CAD
+        Bilan provisoire · {{ reviewCount() }} transaction{{ reviewCount() > 1 ? 's' : '' }} à
+        approuver pour ce mois.
       </p>
     }
   </div>
-  <div class="select-wrap period-control">
-    <i class="ph ph-calendar-blank field-icon" aria-hidden="true"></i>
-    <select
-      class="field"
-      aria-label="Période des entrées et sorties"
-      #periodInput
-      [value]="period()"
-      (change)="setPeriod(periodInput.value)"
+  <div class="month-picker">
+    <button
+      type="button"
+      class="button"
+      aria-label="Mois précédent"
+      [disabled]="month() === months().at(-1)"
+      (click)="move(-1)"
     >
-      <option value="30">30 derniers jours</option>
-      <option value="90">90 derniers jours</option>
-    </select>
-    <i class="ph ph-caret-down select-caret" aria-hidden="true"></i>
+      <i class="ph ph-caret-left"></i>
+    </button>
+    <div class="select-wrap period-control">
+      <i class="ph ph-calendar-blank field-icon" aria-hidden="true"></i>
+      <select class="field" aria-label="Mois du bilan" #picker (change)="selectMonth(picker.value)">
+        @for (m of months(); track m) {
+          <option [value]="m" [selected]="m === month()">{{ label(m) }}</option>
+        }
+      </select>
+      <i class="ph ph-caret-down select-caret" aria-hidden="true"></i>
+    </div>
+    <button
+      type="button"
+      class="button"
+      aria-label="Mois suivant"
+      [disabled]="month() === current()"
+      (click)="move(1)"
+    >
+      <i class="ph ph-caret-right"></i>
+    </button>
   </div>
 </header>
-
 <div class="metrics">
   <section class="metric panel metric-primary">
     <div class="metric-heading">
-      <h2>Solde net</h2>
+      <h2>Bilan du mois</h2>
       <span class="tile-icon" aria-hidden="true"><i class="ph ph-wallet"></i></span>
     </div>
-    <p class="metric-value amount">{{ money(balance()) }}</p>
-    <p class="metric-detail">Somme des soldes</p>
+    <p class="metric-value amount">{{ money(cashFlow.incoming - cashFlow.outgoing) }}</p>
+    <p class="metric-detail">Entrées moins dépenses</p>
   </section>
 
   <section class="metric panel">
@@ -45,127 +60,197 @@
       ></span>
     </div>
     <p class="metric-value amount">{{ money(cashFlow.incoming) }}</p>
-    <p class="metric-detail">Sur {{ period() }} jours</p>
+    <p class="metric-detail">{{ label(month()) }}</p>
   </section>
 
   <section class="metric panel">
     <div class="metric-heading">
-      <h2>Sorties</h2>
+      <h2>Dépenses</h2>
       <span class="tile-icon" data-tone="sand" aria-hidden="true"
         ><i class="ph ph-arrow-up-right"></i
       ></span>
     </div>
     <p class="metric-value amount">{{ money(cashFlow.outgoing) }}</p>
-    <p class="metric-detail">Sur {{ period() }} jours</p>
+    <p class="metric-detail">{{ label(month()) }}</p>
   </section>
 </div>
 
 <div class="overview-grid">
-  <section class="panel flow-panel" aria-labelledby="cash-flow-title">
-    <header class="panel-heading flow-heading">
+  <section class="panel" aria-labelledby="cards-title">
+    <header class="panel-heading">
       <div>
-        <h2 id="cash-flow-title">Flux de trésorerie</h2>
-        <p>Hors virements et opérations en attente</p>
+        <h2 id="cards-title">Cartes de crédit</h2>
+        <p>Soldes actuels · dernière synchronisation</p>
       </div>
-      @if (cashFlow.peak) {
-        <div class="chart-legend" aria-hidden="true">
-          <span><span class="legend-dot incoming"></span> Entrées</span>
-          <span><span class="legend-dot outgoing"></span> Sorties</span>
-        </div>
-      }
+      <a class="action-link" routerLink="/comptes"
+        >Gérer <i class="ph ph-arrow-right" aria-hidden="true"></i
+      ></a>
     </header>
-
-    @if (cashFlow.peak) {
-      <figure
-        class="chart"
-        role="img"
-        [attr.aria-label]="flowDescription()"
-        [style.--bucket-count]="cashFlow.buckets.length"
-      >
-        <div class="chart-scale" aria-hidden="true">
-          @for (tick of cashFlow.ticks; track tick; let index = $index) {
-            <span [style.top.%]="(index * 100) / (cashFlow.ticks.length - 1)">{{
-              axisMoney(tick)
-            }}</span>
-          }
-        </div>
-        <div class="chart-bars" aria-hidden="true">
-          <div class="chart-gridlines">
-            @for (tick of cashFlow.ticks; track tick) {
-              <span></span>
-            }
+    @for (card of cards(); track card.account.id) {
+      <article class="credit" [class.over]="card.overLimit">
+        <a
+          class="credit-name"
+          routerLink="/transactions"
+          [queryParams]="{ compte: card.account.id }"
+          [attr.aria-label]="'Transactions de ' + card.account.name"
+        >
+          <span class="tile-icon" data-tone="violet"
+            ><i class="ph ph-credit-card" aria-hidden="true"></i
+          ></span>
+          <span
+            ><strong>{{ card.account.name }}</strong>
+            <small
+              >{{ card.account.institution }}
+              @if (card.account.mask) {
+                · •••• {{ card.account.mask }}
+              }
+            </small>
+          </span>
+          <i class="ph ph-caret-right" aria-hidden="true"></i>
+        </a>
+        <dl>
+          <div>
+            <dt>Montant dû</dt>
+            <dd class="amount">{{ card.due }}</dd>
           </div>
-          @for (bucket of cashFlow.buckets; track bucket.start) {
-            <div class="bar-group" [title]="describeBucket(bucket)">
-              <span
-                class="bar incoming"
-                [style.height.%]="(bucket.incoming * 100) / cashFlow.scale"
-              ></span>
-              <span
-                class="bar outgoing"
-                [style.height.%]="(bucket.outgoing * 100) / cashFlow.scale"
-              ></span>
-            </div>
-          }
-        </div>
-        <div class="chart-dates" aria-hidden="true">
-          @for (bucket of cashFlow.buckets; track bucket.start) {
-            <span>{{ shortDate(bucket.start) }}</span>
-          }
-        </div>
-      </figure>
-    } @else {
-      <p class="empty-state flow-empty">Aucun mouvement comptabilisé pour cette période.</p>
+          <div>
+            <dt>Limite de crédit</dt>
+            <dd class="amount">{{ card.limit }}</dd>
+          </div>
+        </dl>
+        @if (card.usage !== null) {
+          <div class="utilization" aria-hidden="true">
+            <span [style.width.%]="card.usage"></span>
+          </div>
+          <small
+            >{{ card.usage.toLocaleString('fr-CA', { maximumFractionDigits: 1 }) }} % de la limite
+            utilisée</small
+          >
+        }
+        @if (card.overLimit) {
+          <small>Limite dépassée</small>
+        }
+        @if (card.credit) {
+          <small>Solde créditeur de {{ card.credit }}</small>
+        }
+      </article>
+    } @empty {
+      <p class="empty-state">Aucune carte de crédit visible.</p>
     }
   </section>
 
-  <section class="panel accounts-panel" aria-labelledby="accounts-title">
+  <section class="panel" aria-labelledby="expenses-title">
     <header class="panel-heading">
-      <h2 id="accounts-title">Comptes et cartes</h2>
-      <a class="action-link" routerLink="/comptes"
-        >Voir tout <i class="ph ph-arrow-right" aria-hidden="true"></i
-      ></a>
+      <div>
+        <h2 id="expenses-title">Dépenses par catégorie</h2>
+        <p>Sélectionne une catégorie pour voir ses transactions.</p>
+      </div>
     </header>
-
-    @if (snapshot.accounts.length) {
-      <ul class="account-list">
-        @for (account of snapshot.accounts.slice(0, 4); track account.id) {
-          @let type = accountTypes[account.type];
-          <li>
-            <a
-              class="account-row"
-              routerLink="/transactions"
-              [queryParams]="{ compte: account.id }"
+    @if (cashFlow.breakdown.length) {
+      <div class="breakdown">
+        @for (row of expensesByAmount(); track row.category) {
+          @let category = categories()[row.category];
+          <button
+            type="button"
+            class="expense"
+            [attr.aria-pressed]="filter() === row.category"
+            (click)="selectCategory(row.category, table)"
+          >
+            <span class="tile-icon" [attr.data-tone]="category.tone"
+              ><i class="ph" [class]="category.icon" aria-hidden="true"></i
+            ></span>
+            <span>{{ category.label }}</span>
+            <span class="muted"
+              >{{ row.share.toLocaleString('fr-CA', { maximumFractionDigits: 1 }) }} %</span
             >
-              <span class="tile-icon" [attr.data-tone]="type.tone" aria-hidden="true"
-                ><i class="ph" [class]="type.icon"></i
-              ></span>
-              <span class="account-details">
-                <span class="account-name">{{ account.name }}</span>
-                <span class="account-institution">
-                  {{ account.institution }}
-                  @if (account.mask) {
-                    <span aria-hidden="true">· ••••</span> {{ account.mask }}
-                  }
-                </span>
-              </span>
-              <span class="account-balance amount">{{ money(account.balanceMinor) }}</span>
-            </a>
-          </li>
+            <strong class="amount">{{ money(row.amount) }}</strong>
+            <span class="track"><span [style.width.%]="row.share"></span></span>
+          </button>
         }
-      </ul>
+      </div>
     } @else {
-      <p class="empty-state">Aucun compte pour le moment.</p>
+      <p class="empty-state">Aucune dépense comptabilisée ce mois-ci.</p>
     }
   </section>
 </div>
 
-<section class="panel recent-panel" aria-labelledby="recent-title">
+<section class="panel recent-panel" aria-labelledby="recent-title" #table tabindex="-1">
   <header class="panel-heading">
-    <h2 id="recent-title">Transactions récentes</h2>
-    <a class="action-link" routerLink="/transactions"
-      >Toutes les transactions <i class="ph ph-arrow-right" aria-hidden="true"></i
+    <div>
+      <h2 id="recent-title">Transactions · {{ label(month()) }}</h2>
+      <p aria-live="polite">
+        {{ filtered().length }} opération{{ filtered().length > 1 ? 's' : '' }}
+      </p>
+    </div>
+    <select
+      class="field"
+      aria-label="Filtrer les transactions du mois"
+      #kind
+      (change)="filter.set(kind.value)"
+    >
+      <option value="all" [selected]="filter() === 'all'">Toutes les transactions</option>
+      <option value="in" [selected]="filter() === 'in'">Entrées</option>
+      <option value="out" [selected]="filter() === 'out'">Dépenses</option>
+      @for (row of cashFlow.breakdown; track row.category) {
+        <option [value]="row.category" [selected]="filter() === row.category">
+          {{ categories()[row.category].label }}
+        </option>
+      }
+    </select>
+  </header>
+  <app-transaction-table
+    [accounts]="snapshot.accounts"
+    [transactions]="filtered().slice(0, limit())"
+    emptyMessage="Aucune transaction pour cette sélection."
+  />
+  @if (filtered().length > limit()) {
+    <div class="more">
+      <button class="button" type="button" (click)="limit.set(limit() + 15)">
+        Afficher plus ({{ filtered().length - limit() }} restantes)
+      </button>
+    </div>
+  }
+</section>
+<section class="panel accounts-panel" aria-labelledby="accounts-title">
+  <header class="panel-heading">
+    <div>
+      <h2 id="accounts-title">Soldes actuels des comptes et cartes</h2>
+      <p>
+        Solde net en CAD · {{ money(balance()) }}
+        @if (snapshot.asOf; as date) {
+          · {{ fullDate(date) }}
+        }
+      </p>
+    </div>
+    <a class="action-link" routerLink="/comptes"
+      >Gérer <i class="ph ph-arrow-right" aria-hidden="true"></i
     ></a>
   </header>
-  <app-transaction-table [accounts]="snapshot.accounts" [transactions]="recentTransactions()" />
+
+  @if (snapshot.accounts.length) {
+    <ul class="account-list">
+      @for (account of snapshot.accounts; track account.id) {
+        @let type = accountTypes[account.type];
+        <li>
+          <a class="account-row" routerLink="/transactions" [queryParams]="{ compte: account.id }">
+            <span class="tile-icon" [attr.data-tone]="type.tone" aria-hidden="true"
+              ><i class="ph" [class]="type.icon"></i
+            ></span>
+            <span class="account-details">
+              <span class="account-name">{{ account.name }}</span>
+              <span class="account-institution">
+                {{ account.institution }}
+                @if (account.mask) {
+                  <span aria-hidden="true">· ••••</span> {{ account.mask }}
+                }
+              </span>
+            </span>
+            <span class="account-balance amount">{{ formatBalance(account) }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty-state">Aucun compte pour le moment.</p>
+  }
 </section>

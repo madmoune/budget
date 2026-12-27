@@ -1,7 +1,14 @@
 @let transactions = matchingTransactions();
 
 <header class="page-heading">
-  <div><h1>Transactions</h1></div>
+  <div>
+    <h1>Transactions</h1>
+    @if (store.local()) {
+      <p class="page-caption">
+        Approuve la suggestion ou choisis une autre catégorie avant de confirmer.
+      </p>
+    }
+  </div>
 </header>
 
 <section class="panel transactions-panel" aria-label="Historique et filtres">
@@ -24,7 +31,7 @@
         class="field"
         aria-label="Filtrer par compte"
         [ngModel]="accountId()"
-        (ngModelChange)="selectAccount($event)"
+        (ngModelChange)="filter('compte', $event)"
       >
         <option value="">Tous les comptes</option>
         @for (account of accounts(); track account.id) {
@@ -35,6 +42,35 @@
       </select>
       <i class="ph ph-caret-down select-caret" aria-hidden="true"></i>
     </div>
+    <div class="select-wrap category-filter">
+      <i class="ph ph-tag field-icon" aria-hidden="true"></i>
+      <select
+        class="field"
+        aria-label="Filtrer par catégorie"
+        [ngModel]="categoryId()"
+        (ngModelChange)="filter('categorie', $event)"
+      >
+        <option value="">Toutes les catégories</option>
+        @for (category of store.categoryList(); track category.id) {
+          <option [value]="category.id">
+            {{ category.label }}{{ category.archived ? ' (archivée)' : '' }}
+          </option>
+        }
+      </select>
+      <i class="ph ph-caret-down select-caret" aria-hidden="true"></i>
+    </div>
+    @if (store.local()) {
+      <select
+        class="field"
+        aria-label="Filtrer par approbation"
+        [ngModel]="reviewFilter()"
+        (ngModelChange)="filter('statut', $event)"
+      >
+        <option value="">Tous les statuts</option>
+        <option value="review">À approuver</option>
+        <option value="approved">Approuvées</option>
+      </select>
+    }
     @if (isFiltered()) {
       <button class="button reset-button" type="button" (click)="resetFilters()">
         Réinitialiser

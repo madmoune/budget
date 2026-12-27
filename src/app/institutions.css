@@ -1,0 +1,67 @@
+.row,
+.bank,
+.actions,
+.button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row,
+.actions {
+  flex-wrap: wrap;
+}
+.row,
+.panel-heading {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.bank {
+  flex: 1 1 290px;
+  min-width: 0;
+}
+h3 {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+article {
+  border-top: 1px solid var(--divider);
+  padding: 22px 0;
+  margin: 0 23px;
+}
+p {
+  font-size: 0.87rem;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.danger {
+  color: #96342b;
+}
+.tool-count {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.confirmation {
+  margin-top: 16px;
+  padding: 16px;
+  background: #fff5ec;
+  border-radius: 12px;
+}
+.confirmation .actions {
+  margin-top: 14px;
+}
+.progress {
+  padding: 0 23px 16px;
+}
+@media (max-width: 560px) {
+  article {
+    margin: 0 15px;
+    padding: 18px 0;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .confirmation {
+    padding: 12px;
+  }
+}

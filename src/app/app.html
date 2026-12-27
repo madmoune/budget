@@ -41,11 +41,51 @@
             <i class="ph ph-list-bullets" aria-hidden="true"></i>
             <span>Transactions</span>
           </a>
+          @if (state.mode === 'local') {
+            <app-plaid />
+          }
         </nav>
 
         <div class="sidebar-footer">
           @if (state.mode === 'demo') {
             <div class="mode-badge"><span aria-hidden="true"></span> Mode démo</div>
+          } @else if (state.mode === 'local') {
+            <div class="mode-badge">
+              Plaid · {{ store.environment() === 'production' ? 'Réel' : 'Test' }}
+            </div>
+            <button
+              class="nav-item"
+              type="button"
+              [disabled]="store.busy()"
+              (click)="quitDialog.showModal()"
+            >
+              <i class="ph ph-power" aria-hidden="true"></i> Quitter
+            </button>
+            <dialog
+              #quitDialog
+              class="panel session-card"
+              aria-labelledby="quit-title"
+              aria-describedby="quit-description"
+            >
+              <h2 id="quit-title">Quitter Budget ?</h2>
+              <p id="quit-description" class="muted">
+                Le serveur local s’arrêtera pour tous les onglets. Tu pourras rouvrir Budget depuis
+                le Bureau.
+              </p>
+              <div class="session-actions">
+                <button type="button" class="button" autofocus (click)="quitDialog.close()">
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  class="button button-primary"
+                  [disabled]="store.busy()"
+                  (click)="quitDialog.close(); quit()"
+                >
+                  Quitter
+                </button>
+              </div>
+            </dialog>
           } @else {
             <button class="nav-item" type="button" [disabled]="signingOut()" (click)="signOut()">
               <i class="ph ph-sign-out" aria-hidden="true"></i>
@@ -62,6 +102,16 @@
         <router-outlet />
       </main>
     </div>
+  }
+  @case ('closed') {
+    <main class="session-page">
+      <section class="session-card panel">
+        <h1>Budget est fermé</h1>
+        <p>
+          Vous pouvez fermer cet onglet. Pour revenir, utilisez « Ouvrir Budget » sur le Bureau.
+        </p>
+      </section>
+    </main>
   }
   @case ('signed-out') {
     <app-sign-in />

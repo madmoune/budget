@@ -1,5 +1,10 @@
 @if (transactions().length) {
-  <table class="transaction-table" aria-label="Liste des transactions">
+  <app-budget-share #editor />
+  <table
+    class="transaction-table"
+    [class.reviewable]="store.local()"
+    aria-label="Liste des transactions"
+  >
     <thead>
       <tr>
         <th scope="col">Transaction</th>
@@ -11,7 +16,7 @@
     </thead>
     <tbody>
       @for (transaction of transactions(); track transaction.id) {
-        @let category = categories[transaction.category];
+        @let category = store.catalog()[transaction.category];
         @let accountName = names().get(transaction.accountId) ?? 'Compte non disponible';
         <tr>
           <td>
@@ -24,15 +29,68 @@
                 @if (transaction.pending) {
                   <span class="pending-label">En attente</span>
                 }
-                <span class="compact-details">{{ accountName }} · {{ category.label }}</span>
+                <span class="compact-details"
+                  >{{ accountName }}
+                  @if (!store.local()) {
+                    · {{ category.label }}
+                  }
+                </span>
                 <time class="compact-date" [attr.datetime]="transaction.date">{{
                   formatDate(transaction.date)
                 }}</time>
               </div>
             </div>
+            @if (store.local()) {
+              <app-transaction-comment [transaction]="transaction" />
+            }
           </td>
           <td class="category-cell">
-            <span class="category-tag">{{ category.label }}</span>
+            @if (store.local()) {
+              @let selected = draft()[transaction.id] ?? transaction.category;
+              <div class="review">
+                <select
+                  #choice
+                  [attr.aria-label]="'Catégorie de ' + transaction.description"
+                  [disabled]="store.busy()"
+                  (change)="choose(transaction.id, choice.value)"
+                >
+                  @for (option of store.categoryList(); track option.id) {
+                    @if (!option.archived || option.id === transaction.category) {
+                      <option [value]="option.id" [selected]="option.id === selected">
+                        {{ option.label }}{{ option.archived ? ' (archivée)' : '' }}
+                      </option>
+                    }
+                  }
+                </select>
+                @if (selected !== transaction.category || !transaction.approved) {
+                  <button
+                    type="button"
+                    class="approve"
+                    [disabled]="store.busy()"
+                    (click)="review(transaction.id, selected)"
+                  >
+                    <i class="ph ph-check" aria-hidden="true"></i>
+                    {{ transaction.approved ? 'Enregistrer' : 'Approuver' }}
+                  </button>
+                }
+              </div>
+              @if (!transaction.approved) {
+                <small class="suggestion">
+                  {{ transaction.fromHistory ? 'Selon tes choix' : 'Suggestion' }} ·
+                  {{ store.catalog()[transaction.suggestion].label }}
+                </small>
+              } @else if (selected !== transaction.category) {
+                <button
+                  type="button"
+                  class="cancel"
+                  (click)="choose(transaction.id, transaction.category)"
+                >
+                  Annuler
+                </button>
+              }
+            } @else {
+              <span class="category-tag">{{ category.label }}</span>
+            }
           </td>
           <td class="account-cell">{{ accountName }}</td>
           <td class="date-cell">
@@ -45,6 +103,30 @@
             >
               {{ formatMovement(transaction.amountMinor) }}
             </span>
+            @if (transaction.amountMinor < 0 && transaction.category !== 'transfer') {
+              @if (store.local()) {
+                <button
+                  type="button"
+                  class="share"
+                  (click)="editor.open(transaction)"
+                  [attr.aria-label]="
+                    'Ajuster le budget pour ' +
+                    transaction.description +
+                    ', part actuelle ' +
+                    money(transaction.budgetMinor ?? -transaction.amountMinor)
+                  "
+                >
+                  <i class="ph ph-pencil-simple" aria-hidden="true"></i>
+                  {{
+                    transaction.budgetMinor === null
+                      ? 'Ajuster le budget'
+                      : 'Budget · ' + money(transaction.budgetMinor)
+                  }}
+                </button>
+              } @else if (transaction.budgetMinor !== null) {
+                <small class="share">Budget · {{ money(transaction.budgetMinor) }}</small>
+              }
+            }
           </td>
         </tr>
       }

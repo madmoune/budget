@@ -15,7 +15,10 @@
 .account-filter {
   flex: 0 1 272px;
 }
-.account-filter select {
+.category-filter {
+  flex: 0 1 225px;
+}
+.filters select {
   text-overflow: ellipsis;
 }
 .result-count {
@@ -32,8 +35,9 @@
     flex-basis: 100%;
     max-width: none;
   }
-  .account-filter {
-    flex: 1 1 176px;
+  .account-filter,
+  .category-filter {
+    flex: 1 1 100%;
   }
   .result-count {
     padding-inline: 13px;

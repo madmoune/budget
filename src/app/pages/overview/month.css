@@ -1,0 +1,77 @@
+.month-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.month-picker select {
+  text-transform: capitalize;
+}
+.breakdown {
+  padding: 0 14px 14px;
+}
+.expense {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 5px 12px;
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 0.88rem;
+  font-weight: 620;
+}
+.expense:hover,
+.expense[aria-pressed='true'] {
+  background: var(--canvas);
+}
+.expense .tile-icon {
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+}
+.expense .muted {
+  font-size: 0.76rem;
+}
+.track {
+  grid-column: 2/-1;
+  background: #edf1ee;
+  height: 6px;
+  border-radius: 4px;
+}
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #328266;
+}
+.recent-panel {
+  margin-bottom: 20px;
+  scroll-margin-top: 16px;
+}
+.more {
+  text-align: center;
+  padding: 16px;
+}
+@media (max-width: 560px) {
+  .expense {
+    gap: 5px 7px;
+    padding: 9px 0;
+    font-size: 0.8rem;
+  }
+  .expense .tile-icon {
+    display: none;
+  }
+  .expense {
+    grid-template-columns: 1fr auto auto;
+  }
+  .track {
+    grid-column: 1/-1;
+  }
+  .month-picker .button {
+    padding: 8px;
+  }
+}

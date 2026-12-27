@@ -1,0 +1,88 @@
+<header class="page-heading">
+  <div>
+    <h1>Institutions financières</h1>
+    <p class="page-caption">Gère les connexions Plaid de tes comptes et cartes.</p>
+  </div>
+  <button type="button" class="button button-primary" [disabled]="store.busy()" (click)="link()">
+    <i class="ph ph-plus" aria-hidden="true"></i> Ajouter une institution
+  </button>
+</header>
+
+<section class="panel" aria-labelledby="connections">
+  <header class="panel-heading">
+    <h2 id="connections">
+      Mes connexions <span class="tool-count">{{ store.institutions().length }}</span>
+    </h2>
+    @if (store.institutions().length) {
+      <button type="button" class="button" [disabled]="store.busy()" (click)="sync()">
+        <i class="ph ph-arrows-clockwise" aria-hidden="true"></i> Synchroniser
+      </button>
+    }
+  </header>
+  @for (bank of store.institutions(); track bank.id) {
+    <article>
+      <div class="row">
+        <div class="bank">
+          <span class="tile-icon" data-tone="green"
+            ><i class="ph ph-bank" aria-hidden="true"></i
+          ></span>
+          <div>
+            <h3>{{ bank.name }}</h3>
+            <p class="muted">
+              {{
+                bank.date ? 'Dernière synchronisation le ' + date(bank.date) : 'Import en attente'
+              }}
+            </p>
+          </div>
+        </div>
+        @if (removing() !== bank.id) {
+          <div class="actions">
+            <button type="button" class="button" [disabled]="store.busy()" (click)="link(bank.id)">
+              Reconnecter
+            </button>
+            <button
+              type="button"
+              class="button danger"
+              [disabled]="store.busy()"
+              (click)="removing.set(bank.id)"
+            >
+              Retirer
+            </button>
+          </div>
+        }
+      </div>
+      @if (removing() === bank.id) {
+        <div class="confirmation">
+          <strong>Retirer {{ bank.name }} ?</strong>
+          <p>
+            Cette action révoque l’accès de Plaid et supprime les données locales de cette
+            connexion, y compris ses alertes.
+          </p>
+          <div class="actions">
+            <button
+              type="button"
+              class="button"
+              [disabled]="store.busy()"
+              (click)="removing.set('')"
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              class="button danger"
+              [disabled]="store.busy()"
+              (click)="remove(bank.id)"
+            >
+              Confirmer le retrait
+            </button>
+          </div>
+        </div>
+      }
+    </article>
+  } @empty {
+    <p class="empty-state">Ajoute une institution pour importer tes comptes et tes transactions.</p>
+  }
+  @if (store.busy()) {
+    <p class="muted progress">Connexion à Plaid…</p>
+  }
+</section>

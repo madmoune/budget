@@ -7,6 +7,31 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
+.flagged {
+  border-color: #d29327;
+  background: #fffaf0;
+}
+.warning {
+  font-size: 0.85rem;
+  color: #894700;
+}
+.visibility-info {
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}
+.visibility-info details {
+  margin-top: 12px;
+  padding: 14px 18px;
+  overflow-wrap: anywhere;
+}
+.visibility-info summary {
+  color: var(--forest);
+  font-weight: 700;
+  cursor: pointer;
+}
+.visibility-info .account-footer {
+  margin-top: 12px;
+}
 .account-card {
   padding: 22px;
   display: grid;
@@ -14,9 +39,53 @@
 }
 .account-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 11px;
   min-width: 0;
+}
+.account-heading > div {
+  flex: 1 1 135px;
+  min-width: 0;
+}
+button.action-link {
+  background: none;
+  border: 0;
+  padding: 5px 0;
+}
+.rename {
+  margin-left: auto;
+}
+dialog {
+  margin: auto;
+  width: min(420px, 94vw);
+  padding: 24px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(10 35 25 / 42%);
+}
+dialog p {
+  overflow-wrap: anywhere;
+}
+dialog label {
+  display: grid;
+  gap: 6px;
+  margin: 20px 0 8px;
+  font-weight: 650;
+}
+dialog input {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
 }
 .account-heading h2 {
   font-size: 1.16rem;

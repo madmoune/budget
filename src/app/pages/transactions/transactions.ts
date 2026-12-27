@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
-import { categories } from '../../data/budget';
+
 import { BudgetStore } from '../../data/budget-store';
 import { TransactionTable } from '../../shared/transaction-table/transaction-table';
 
@@ -22,16 +21,22 @@ function searchable(value: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Transactions {
-  private readonly budget = inject(BudgetStore).budget;
+  protected readonly store = inject(BudgetStore);
+  private readonly budget = this.store.budget;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly accountParam = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('compte') ?? '')),
-    {
-      initialValue: this.route.snapshot.queryParamMap.get('compte') ?? '',
-    },
-  );
-
+  private readonly params = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+  protected readonly reviewFilter = computed(() => {
+    const value = this.params().get('statut');
+    return this.store.local() && (value === 'review' || value === 'approved') ? value : '';
+  });
+  protected readonly categoryId = computed(() => {
+    const id = this.params().get('categorie') ?? '';
+    return Object.hasOwn(this.store.catalog(), id) ? id : '';
+  });
+  protected readonly accountParam = computed(() => this.params().get('compte') ?? '');
   protected readonly search = signal('');
   protected readonly accounts = computed(() => this.budget().accounts);
   private readonly accountById = computed(
@@ -40,21 +45,29 @@ export class Transactions {
   protected readonly accountId = computed(() =>
     this.accountById().has(this.accountParam()) ? this.accountParam() : '',
   );
-  protected readonly isFiltered = computed(() => Boolean(this.accountId() || this.search().trim()));
+  protected readonly isFiltered = computed(() =>
+    Boolean(this.categoryId() || this.reviewFilter() || this.accountId() || this.search().trim()),
+  );
 
   protected readonly matchingTransactions = computed(() => {
     const query = searchable(this.search().trim());
     const accountId = this.accountId();
+    const categoryId = this.categoryId();
 
     return this.budget().transactions.filter((transaction) => {
+      if (this.reviewFilter() && transaction.approved !== (this.reviewFilter() === 'approved'))
+        return false;
       if (accountId && transaction.accountId !== accountId) return false;
+      if (categoryId && transaction.category !== categoryId) return false;
       if (!query) return true;
 
       const account = this.accountById().get(transaction.accountId);
       const details = [
         transaction.description,
-        categories[transaction.category].label,
+        transaction.comment,
+        this.store.catalog()[transaction.category].label,
         account?.name,
+        account?.originalName,
         account?.institution,
         account?.mask,
       ];
@@ -62,16 +75,16 @@ export class Transactions {
     });
   });
 
-  protected selectAccount(id: string): void {
+  protected filter(key: 'compte' | 'statut' | 'categorie', value: string) {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { compte: id || null },
+      queryParamsHandling: 'merge',
+      queryParams: { [key]: value || null },
       replaceUrl: true,
     });
   }
-
-  protected resetFilters(): void {
+  protected resetFilters() {
     this.search.set('');
-    this.selectAccount('');
+    void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 }

@@ -1,0 +1,120 @@
+<header class="page-heading">
+  <div>
+    <h1>Alertes de solde</h1>
+    <p class="page-caption">
+      Le jour choisi, Budget t’avertit si le solde fourni par Plaid est inférieur au minimum.
+      L’application doit être ouverte.
+    </p>
+  </div>
+</header>
+@if (message()) {
+  <p class="feedback" role="status">{{ message() }}</p>
+}
+<div class="workspace">
+  <section class="panel" aria-labelledby="rules">
+    <h2 id="rules">
+      Mes alertes <span class="tool-count">{{ store.alerts().length }}</span>
+    </h2>
+    @for (rule of store.alerts(); track rule.id) {
+      <article [class.editing]="rule.id === id">
+        <div class="row">
+          <strong>{{ name(rule.accountId) }}</strong>
+          @if (rule.hidden) {
+            <span class="badge paused">En pause · compte masqué</span>
+          } @else {
+            <span class="badge">Active</span>
+          }
+        </div>
+        <p class="muted">
+          Le {{ rule.day }}{{ rule.day === 1 ? 'er' : '' }} de chaque mois ·
+          {{ money(rule.minimum) }} minimum
+        </p>
+        @if (deleting() === rule.id) {
+          <p>Supprimer cette alerte ?</p>
+          <div class="row commands">
+            <button class="button" type="button" (click)="deleting.set('')">Annuler</button>
+            <button
+              class="button danger"
+              type="button"
+              [disabled]="store.busy()"
+              (click)="remove(rule)"
+            >
+              Confirmer la suppression
+            </button>
+          </div>
+        } @else {
+          <div class="row commands">
+            <button
+              class="button"
+              type="button"
+              (click)="edit(rule); editor.focus()"
+              [disabled]="store.busy() || rule.hidden"
+            >
+              <i class="ph ph-pencil-simple" aria-hidden="true"></i> Modifier
+            </button>
+            <button
+              class="button danger"
+              type="button"
+              [disabled]="store.busy()"
+              (click)="deleting.set(rule.id); message.set('')"
+            >
+              <i class="ph ph-trash" aria-hidden="true"></i> Supprimer
+            </button>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="empty-state">Aucune alerte pour le moment.</p>
+    }
+  </section>
+  <div #editor tabindex="-1" class="editor">
+    @if (accounts().length) {
+      <form class="panel" (ngSubmit)="save()">
+        <h2>{{ id ? 'Modifier l’alerte' : 'Ajouter une alerte' }}</h2>
+        <label
+          >Compte
+          <select name="account" [(ngModel)]="accountId">
+            @for (a of accounts(); track a.id) {
+              <option [value]="a.id">{{ a.name }} · {{ a.institution }} {{ a.mask || '' }}</option>
+            }
+          </select>
+        </label>
+        <div class="fields">
+          <label
+            >Minimum en CAD<input
+              name="amount"
+              inputmode="decimal"
+              placeholder="2 080,00"
+              [(ngModel)]="amount"
+          /></label>
+          <label
+            >Jour du mois<input
+              name="day"
+              type="number"
+              min="1"
+              max="31"
+              step="1"
+              [(ngModel)]="day"
+          /></label>
+        </div>
+        <p class="muted">
+          Si ce jour n’existe pas, le dernier jour du mois s’applique. Masquer un compte suspend ses
+          alertes.
+        </p>
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+        <div class="row actions">
+          @if (id) {
+            <button type="button" class="button" (click)="edit()">Annuler</button>
+          }
+          <button class="button button-primary" [disabled]="store.busy()">
+            {{ id ? 'Enregistrer' : 'Ajouter l’alerte' }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="panel muted">Aucun compte visible en CAD.</p>
+    }
+  </div>
+</div>

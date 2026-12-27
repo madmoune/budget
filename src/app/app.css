@@ -2,6 +2,22 @@
   display: block;
 }
 
+dialog.session-card {
+  margin: auto;
+  color: var(--ink);
+  text-align: left;
+}
+dialog::backdrop {
+  background: rgb(10 35 25 / 42%);
+}
+dialog p {
+  margin-top: 10px;
+}
+dialog .session-actions {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+
 .layout {
   min-height: 100dvh;
   display: grid;
@@ -146,6 +162,8 @@
   .navigation {
     grid-area: nav;
     flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
   }
   .nav-item {
     width: auto;

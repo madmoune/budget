@@ -13,7 +13,7 @@ npm start
 
 Ouvrez [Budget sur le serveur local](http://localhost:4200/).
 
-Le tableau de bord affiche le solde net, les entrées et sorties des 30 ou 90 derniers jours, puis les transactions récentes. Dans **Comptes et cartes**, chaque compte ouvre son historique. Dans **Transactions**, la recherche accepte un libellé, une catégorie, une institution, un nom de compte ou les quatre chiffres masqués.
+La vue d’ensemble ouvre le mois courant à Toronto. Les flèches et le menu permettent de changer de mois. Sélectionnez une catégorie pour filtrer les transactions. Les virements et les opérations en attente restent visibles dans la liste complète du mois et sont exclus du bilan. Les soldes actuels figurent sous les transactions. Dans **Comptes et cartes**, chaque compte ouvre son historique. Dans **Transactions**, la recherche accepte un libellé, une catégorie, une institution, un nom de compte ou les quatre chiffres masqués.
 
 ## GitHub Pages
 
@@ -57,6 +57,16 @@ L’application demande alors une connexion par courriel et observe le budget en
 - `balanceMinor` et `amountMinor` sont des entiers en cents CAD. Une dette de carte ou une dépense a un montant négatif. Un crédit au compte ou un remboursement a un montant positif.
 - Les transactions `transfer` et celles marquées `pending: true` restent visibles dans l’historique. Le calcul des entrées et sorties les exclut.
 
-## Intégration Plaid
+## Plaid sur un PC Windows personnel
 
-L’étape suivante consiste à utiliser Plaid Link dans Angular avec un serveur qui vérifie la session Firebase, conserve les jetons d’accès et appelle `/transactions/sync`. Le serveur normalisera les soldes et transactions puis les écrira dans Firebase Realtime Database. [Intégration Plaid Transactions](https://plaid.com/docs/transactions/add-to-app/).
+Ce mode fonctionne sans Firebase. Il nécessite Internet pour joindre Plaid. GitHub Pages et `npm start` conservent leur fonctionnement habituel.
+
+1. Depuis le dossier du projet, lancez `npm run plaid:config` dans un terminal privé. Choisissez `sandbox` pour les essais fictifs ou `production` pour les vrais comptes avec accès Transactions activé. Saisissez le Client ID et le secret de l’environnement choisi depuis le [tableau de bord Plaid](https://dashboard.plaid.com/developers/keys). La saisie du secret est masquée.
+2. Double-cliquez sur **Ouvrir Budget** sur le Bureau. Le raccourci démarre le serveur en arrière-plan si nécessaire et ouvre la session privée. Utilisez ce raccourci à la place d’un favori du navigateur. Pour recréer le raccourci, lancez `powershell.exe -NoProfile -File local/shortcut.ps1` depuis le projet. Après modification du code, quittez Budget puis lancez `npm run build` avant de rouvrir le raccourci.
+3. Vérifiez le badge **Réel** ou **Test**. Cliquez sur **Ajouter une institution** et choisissez l’entrée canadienne appropriée dans Plaid Link. Répétez une seule fois par connexion pour éviter les doublons. En Sandbox, utilisez uniquement les [identifiants fictifs de Plaid](https://plaid.com/docs/sandbox/test-credentials/).
+4. Le budget se synchronise à l’ouverture et après une connexion. Si le premier import est incomplet, attendez quelques minutes puis cliquez sur **Synchroniser**. Les soldes et opérations reflètent les dernières données disponibles chez Plaid. Les catégories sont approximatives. Tous les comptes transmis par Plaid sont visibles par défaut. Dans **Comptes et cartes**, cliquez sur **Masquer** pour exclure un compte et ses opérations du budget. Utilisez **Comptes masqués → Réafficher** pour les rétablir. Ce choix est conservé dans le coffre local. Les totaux utilisent les soldes connus en CAD et les opérations en CAD des comptes visibles.
+5. Sous **Gérer les connexions**, utilisez **Reconnecter** pour renouveler une autorisation ou **Retirer** pour révoquer l’accès Plaid et supprimer les données locales correspondantes. Cliquez sur **Quitter** pour arrêter le serveur. Fermer uniquement l’onglet laisse le serveur actif. Toute personne ayant accès à votre session Windows peut ouvrir Budget avec le raccourci.
+
+Le serveur écoute sur `127.0.0.1:4287`. Les clés, jetons et données sont chiffrés par Windows (DPAPI, utilisateur courant) dans `%LOCALAPPDATA%\BudgetPlaid`, hors du dépôt OneDrive. Les programmes exécutés sous votre compte Windows peuvent les déchiffrer. Les données Sandbox et Production sont séparées. Pour changer d’environnement, arrêtez le serveur et refaites la configuration. Supprimer les fichiers locaux ne révoque pas l’accès chez Plaid.
+
+La [couverture Transactions au Canada](https://plaid.com/docs/institutions/) dépend de l’institution et du compte. Cette version ne gère pas les [retours OAuth nécessitant une adresse HTTPS enregistrée](https://plaid.com/docs/link/oauth/). Lancez `npm test` pour vérifier la synchronisation simulée et le coffre Windows sans contacter Plaid.

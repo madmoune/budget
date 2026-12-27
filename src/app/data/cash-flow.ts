@@ -1,12 +1,20 @@
-import type { BudgetSnapshot } from './budget';
+import type { BudgetTransaction } from './budget';
 
-export type Period = 30 | 90;
-
-const millisecondsPerDay = 24 * 60 * 60 * 1000;
+type Category = BudgetTransaction['category'];
 const axisDivisions = 3;
 
-function dateAtOffset(end: number, days: number): string {
-  return new Date(end + days * millisecondsPerDay).toISOString().slice(0, 10);
+export function offsetMonth(month: string, offset: number) {
+  const date = new Date(month + '-01T00:00:00Z');
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  return date.toISOString().slice(0, 7);
+}
+
+export function monthlyOptions(current: string, oldest?: string) {
+  const end = offsetMonth(current, -11);
+  const first = oldest && oldest < end ? oldest : end;
+  const months: string[] = [];
+  for (let month = current; month >= first; month = offsetMonth(month, -1)) months.push(month);
+  return months;
 }
 
 function axisStep(peak: number): number {
@@ -15,46 +23,46 @@ function axisStep(peak: number): number {
   return [1, 2, 2.5, 5, 10].map((step) => step * magnitude).find((step) => step >= target)!;
 }
 
-export function calculateCashFlow(budget: BudgetSnapshot, period: Period) {
-  const end = budget.asOf ? Date.parse(`${budget.asOf}T00:00:00Z`) : null;
-  const bucketCount = period === 30 ? 5 : 6;
-  const bucketDays = period / bucketCount;
-  const start = end === null ? null : end - (period - 1) * millisecondsPerDay;
-  const buckets =
-    start === null
-      ? []
-      : Array.from({ length: bucketCount }, (_, index) => ({
-          start: dateAtOffset(start, index * bucketDays),
-          end: dateAtOffset(start, (index + 1) * bucketDays - 1),
-          incoming: 0,
-          outgoing: 0,
-        }));
-
-  let incoming = 0;
-  let outgoing = 0;
-
-  if (start !== null && end !== null) {
-    for (const transaction of budget.transactions) {
-      if (transaction.pending || transaction.category === 'transfer') continue;
-
-      const date = Date.parse(`${transaction.date}T00:00:00Z`);
-      if (date < start || date > end) continue;
-
-      const bucket = buckets[Math.floor((date - start) / (bucketDays * millisecondsPerDay))];
-      if (transaction.amountMinor > 0) {
-        bucket.incoming += transaction.amountMinor;
-        incoming += transaction.amountMinor;
-      } else {
-        bucket.outgoing -= transaction.amountMinor;
-        outgoing -= transaction.amountMinor;
-      }
+export function calculateCashFlow(all: readonly BudgetTransaction[], month: string) {
+  const transactions = all.filter((t) => t.date.slice(0, 7) === month);
+  const days = new Date(Date.parse(offsetMonth(month, 1) + '-01T00:00:00Z') - 1).getUTCDate();
+  const date = (day: number) => month + '-' + String(day).padStart(2, '0');
+  const buckets = Array.from({ length: Math.ceil(days / 7) }, (_, i) => ({
+    start: date(1 + i * 7),
+    end: date(Math.min(days, 7 + i * 7)),
+    incoming: 0,
+    outgoing: 0,
+  }));
+  const expenses = new Map<Category, number>();
+  const counted = transactions.filter(
+    (t) => !t.pending && t.category !== 'transfer' && t.budgetMinor !== 0,
+  );
+  let incoming = 0,
+    outgoing = 0;
+  for (const { amountMinor, budgetMinor, category, date } of counted) {
+    const bucket = buckets[Math.floor((Number(date.slice(-2)) - 1) / 7)];
+    if (amountMinor > 0) {
+      incoming += amountMinor;
+      bucket.incoming += amountMinor;
+    } else if (amountMinor < 0) {
+      const expense = budgetMinor ?? -amountMinor;
+      outgoing += expense;
+      bucket.outgoing += expense;
+      expenses.set(category, (expenses.get(category) ?? 0) + expense);
     }
   }
-
+  const breakdown = Array.from(expenses, ([category, amount]) => ({
+    category,
+    amount,
+    share: (100 * amount) / outgoing,
+  }));
   const peak = Math.max(0, ...buckets.map((bucket) => Math.max(bucket.incoming, bucket.outgoing)));
   const step = axisStep(peak);
 
   return {
+    transactions,
+    counted,
+    breakdown,
     incoming,
     outgoing,
     buckets,

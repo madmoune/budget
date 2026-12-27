@@ -5,7 +5,10 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "plaid": "ng build && node local/server.mjs",
+    "plaid:config": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File local/config.ps1",
+    "test": "node --test local/*.test.mjs"
   },
   "private": true,
   "packageManager": "npm@11.18.0",

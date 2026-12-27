@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type BudgetAccount, accountTypes } from '../../data/budget';
-import { formatFullDate, formatMoney } from '../../data/budget-format';
+import { formatFullDate, formatBalance } from '../../data/budget-format';
 import { BudgetStore } from '../../data/budget-store';
 
 @Component({
@@ -12,17 +12,35 @@ import { BudgetStore } from '../../data/budget-store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Accounts {
-  protected readonly budget = inject(BudgetStore).budget;
+  protected readonly store = inject(BudgetStore);
+  protected readonly budget = this.store.budget;
+  protected readonly local = computed(() => {
+    const state = this.store.state();
+    return state.kind === 'ready' && state.mode === 'local';
+  });
+
+  protected rename(id: string, name: string | null, dialog: HTMLDialogElement): void {
+    void this.store.run(async () => {
+      await this.store.request('rename', { id, name });
+      dialog.close();
+    });
+  }
   protected readonly types = accountTypes;
   protected readonly date = formatFullDate;
-  protected readonly money = formatMoney;
+  protected visibility(id: string, hidden: boolean): void {
+    void this.store.run(() => this.store.request('visibility', { id, hidden }));
+  }
 
   protected balanceLabel(account: BudgetAccount): string {
-    if (account.type !== 'credit') return 'Solde courant';
+    if (!['credit', 'line', 'loan'].includes(account.type) || account.balanceMinor === null)
+      return 'Solde courant';
     return account.balanceMinor > 0 ? 'Solde créditeur' : 'Solde dû';
   }
 
-  protected displayBalance(account: BudgetAccount): number {
-    return account.type === 'credit' ? Math.abs(account.balanceMinor) : account.balanceMinor;
+  protected displayBalance(account: BudgetAccount): string {
+    return formatBalance(account, ['credit', 'line', 'loan'].includes(account.type));
+  }
+  protected displayLimit(account: BudgetAccount): string {
+    return formatBalance({ ...account, balanceMinor: account.limitMinor });
   }
 }

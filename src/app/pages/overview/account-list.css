@@ -1,0 +1,48 @@
+.account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 19px 8px;
+}
+.account-list li + li {
+  border-top: 1px solid var(--divider);
+}
+.account-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 57px;
+  border-radius: 7px;
+  padding: 6px 3px;
+}
+.account-row:hover {
+  background: var(--canvas);
+}
+.account-row .tile-icon {
+  width: 34px;
+  height: 34px;
+  font-size: 1.07rem;
+}
+.account-details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.account-name,
+.account-institution {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-name {
+  font-size: 0.84rem;
+  font-weight: 720;
+}
+.account-institution {
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+.account-balance {
+  font-size: 0.82rem;
+  font-weight: 710;
+}

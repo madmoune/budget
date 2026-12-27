@@ -1,0 +1,52 @@
+{
+  "groceries": {
+    "label": "Épicerie",
+    "icon": "ph-shopping-cart",
+    "tone": "green"
+  },
+  "income": {
+    "label": "Revenus",
+    "icon": "ph-arrow-down-left",
+    "tone": "green"
+  },
+  "dining": {
+    "label": "Restaurants",
+    "icon": "ph-coffee",
+    "tone": "sand"
+  },
+  "bills": {
+    "label": "Factures",
+    "icon": "ph-lightning",
+    "tone": "violet"
+  },
+  "transport": {
+    "label": "Transport",
+    "icon": "ph-train",
+    "tone": "blue"
+  },
+  "housing": {
+    "label": "Logement",
+    "icon": "ph-house",
+    "tone": "blue"
+  },
+  "shopping": {
+    "label": "Achats",
+    "icon": "ph-shopping-bag",
+    "tone": "violet"
+  },
+  "entertainment": {
+    "label": "Loisirs",
+    "icon": "ph-music-note",
+    "tone": "violet"
+  },
+  "transfer": {
+    "label": "Virements",
+    "icon": "ph-arrows-left-right",
+    "tone": "blue"
+  },
+  "other": {
+    "label": "Autre",
+    "icon": "ph-dots-three",
+    "tone": "sand"
+  }
+}
